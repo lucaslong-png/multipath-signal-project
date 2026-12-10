@@ -12,12 +12,7 @@ delays = rng.integers(1, 10, size=5)
 scales = rng.uniform(0, 1, size=5) / delays
 dslist_og = [[int(delay), float(scale)] for delay, scale in zip(delays, scales)]
 
-
-min_zpl_list = []
 dslist = dslist_og
-# for index in range(len(dslist)): 
-#     dslist[index][0] *= 7 * iteration
-
 
 #signal generation
 start = 1
@@ -36,9 +31,6 @@ sd_values = np.arange(0, 110, 10)
 #filter
 system_params = [dslist]
 
-
-#testing zero pad lengths
-#zero_pad_lengths = np.arange(0, 2 * length + 10, 1)
 iterations = [1000, 10000, 100000]
 
 for iteration in iterations:

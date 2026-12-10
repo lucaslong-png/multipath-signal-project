@@ -78,7 +78,7 @@ $$
 \sum_{n} \left|\hat{x}[n] - x[n]\right|^{2} = \frac{1}{N}\sum_{k} \left| \frac{I}{H} \right|^{2}
 $$
 
-In other words, the total error is equal to the average energy of the filtered noise. This filter, while somewhat effective in channels with low noise, does not have any built-in method to counteract noise. In fact, at spots where the transfer function H is close to 0, this filter can drastically amplify noise. This leads to the next filter, which has a built in mechanism to counteract noise. <br>
+In other words, the total error is equal to the average energy of the filtered noise. This filter, while somewhat effective in channels with low noise, does not have any built-in method to counteract noise. In fact, at spots where the transfer function $H$ is close to 0, this filter can drastically amplify noise. This leads to the next filter, which has a built in mechanism to counteract noise. <br>
 
 The mathematically optimal filter given enough information is the Wiener filter, defined as 
 

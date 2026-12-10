@@ -162,7 +162,7 @@ def tf_output(x, H, init):
 
 #tested
 def ms_error(x1, x2):
-    #x1, x2 = align(x1, x2)
+    x1, x2 = align(x1, x2)
     return np.mean(np.abs(x1[1] - x2[1]) ** 2)
 
 def total_error(x1, x2):
