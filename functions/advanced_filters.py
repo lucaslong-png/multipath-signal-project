@@ -59,12 +59,12 @@ def LMS_equalization(h, y, estimate_length, iterations = 10000):
     inputinv = np.flip(input)
     for i in range(iterations):
         ybar = signal.convolve(input, weights, method="auto")
-        error = target - ybar
+        error = ybar - target
         inputinv = np.flip(h[1])
         gradient = signal.convolve(error, inputinv, mode="valid", method="auto")
         hg = signal.convolve(input, gradient, method="auto")
         step_size = np.dot(hg, error) / np.sum(hg ** 2)
-        weights = weights + step_size * gradient
+        weights = weights - step_size * gradient
     return np.array([estimate_domain, weights])
 
 #slow for large samples, non convolution based
