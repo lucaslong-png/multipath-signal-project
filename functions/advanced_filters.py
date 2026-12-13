@@ -6,7 +6,7 @@ from .noise_interference import *
 
 #standard gradient descent, does not follow 2d signal array convention
 #not currently used anywhere
-def gradient_descent(input, target, estimate_length, step_size = None, iterations = None):
+def stochastic_gradient_descent(input, target, estimate_length, step_size = None, iterations = None):
     if step_size == None:
         step_size = 0.05/(estimate_length * np.mean(input ** 2))
     if len(input) < len(target):

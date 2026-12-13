@@ -67,7 +67,7 @@ def noise_PSD(operation, params):
             params = np.append(params, 1)
         for i, freq in enumerate(psd[0]):
             if freq != 0:
-                psd[1][i] = params[2] ** 2 / abs(psd[0][i]) ** params[3]
+                psd[1][i] = params[2] ** 2 / (params[0] * abs(psd[0][i]) ** params[3])
     elif operation == impulse_noise:
         psd[1] = params[3] * params[2] ** 2
     elif operation == band_limited_noise:

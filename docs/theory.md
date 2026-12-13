@@ -171,3 +171,40 @@ $$
 
 To achieve optimal accuracy I would need both the signal PSD and the noise PSD. The noise PSD can generally be estimated with statistical knowledge of the noise, but estimating the signal PSD is difficult without knowledge of the signal. In my simulation I pass the exact signal PSD so that I can test the accuracy of my other filters against the true least squares solution. <p>
 
+# Stochastic and batch gradient descent <br>
+
+The next 2 filters I implemented were not filters but rather algorithms, specifically stochastic gradient descent (SGD) and batch gradient descent (BGD). Theere are 2 main differences between these two algorithms: One is that SGD processes sample by sample while BGD processes the entire signal on every iteration, and the other is that SGD is currently implemented for channel reconstruction (finding h) while BGD is currently implemented for input reconstruction (finding x). These two differences are not unrelated, as i will explain shortly. <p>
+
+Both gradient descent algorithms aim to minimize the *forward* error, or the function
+
+$$
+J(\omega) = \sum_{n} e[n]^{2} = \sum_{n} (y^{\ast}[n] - y[n])^{2} = \sum_{n} (x[n] \ast h[n] - y[n])^{2}
+$$
+
+Where either $x$ or $h$ is replaced with the tap weights $\omega$ depending on what I am trying to find. Let $x$ have length $M$ and $h$ have length $L$, meaning that $y*$ has length $M + L - 1$. 
+
+I will first derive SGD, meaning that $\omega = h$. We want to calculate the gradient. Applying the chain rule, we get:
+
+$$
+\frac{\partial J}{\partial \omega[i]} = \sum_{n} \frac{\partial J}{\partial e[n]}\frac{\partial e[n]}{\partial \omega[i]}
+$$
+
+
+To simplify the calculation, we first calculate the derivative of $J$ with respect to the error $e[n]$, then calculate the derivative of $e[n]$ with respect to an individual weight $\omega[i]$. The first calculation is simple:
+
+$$
+\frac{\partial J}{\partial e[n]} = 2e[n]
+$$
+
+For the second calculation, we first expand e[n]:
+
+$$
+e[n] = x[n] \ast w[n] - y[n] = \sum_{k} (x[n - k]\omega[k]) - y[n]
+$$
+
+We see that differentiating with respect to a particular weight $w[i]$ ignores all terms in the sum except when $k = i$, meaning that $\frac{\partial e[n]}{\partial \omega[i]} = x[n - i]$. Therefore, the terms of the gradient are given by 
+
+$$
+\frac{\partial J}{\partial \omega[i]} = 2\sum_{n} e[n]x[n - i]
+$$
+
