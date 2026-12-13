@@ -173,7 +173,7 @@ To achieve optimal accuracy I would need both the signal PSD and the noise PSD. 
 
 # Stochastic and batch gradient descent <br>
 
-The next 2 filters I implemented were not filters but rather algorithms, specifically stochastic gradient descent (SGD) and batch gradient descent (BGD). Theere are 2 main differences between these two algorithms: One is that SGD processes sample by sample while BGD processes the entire signal on every iteration, and the other is that SGD is currently implemented for channel reconstruction (finding h) while BGD is currently implemented for input reconstruction (finding x). These two differences are not unrelated, as i will explain shortly. <p>
+The next 2 filters I implemented were not filters but rather algorithms, specifically stochastic gradient descent (SGD) and batch gradient descent (BGD). There are 2 main differences between these two algorithms: One is that SGD processes sample by sample while BGD processes the entire signal on every iteration, and the other is that SGD is currently implemented for channel reconstruction (finding h) while BGD is currently implemented for input reconstruction (finding x). These two differences are not unrelated, as I will explain shortly. <p>
 
 Both gradient descent algorithms aim to minimize the *forward* error, or the function
 
@@ -181,30 +181,73 @@ $$
 J(\omega) = \sum_{n} e[n]^{2} = \sum_{n} (y^{\ast}[n] - y[n])^{2} = \sum_{n} (x[n] \ast h[n] - y[n])^{2}
 $$
 
-Where either $x$ or $h$ is replaced with the tap weights $\omega$ depending on what I am trying to find. Let $x$ have length $M$ and $h$ have length $L$, meaning that $y*$ has length $M + L - 1$. 
+Where either $x$ or $h$ is replaced with the tap weights $\omega$ depending on what I am trying to find. Let $x$ have length $M$ and $h$ have length $L$, meaning that $y^{*}$ has length $M + L - 1$. 
 
-I will first derive SGD, meaning that $\omega = h$. We want to calculate the gradient. Applying the chain rule, we get:
-
-$$
-\frac{\partial J}{\partial \omega[i]} = \sum_{n} \frac{\partial J}{\partial e[n]}\frac{\partial e[n]}{\partial \omega[i]}
-$$
-
-
-To simplify the calculation, we first calculate the derivative of $J$ with respect to the error $e[n]$, then calculate the derivative of $e[n]$ with respect to an individual weight $\omega[i]$. The first calculation is simple:
+I will first derive SGD, meaning that $\omega = h$. SGD updates $\omega$ by the *term by term* error e[n], so we only consider the total error $J$ with respect to one error term. Let this individual error be $J_{n} = e[n]^{2}$, and we wish to calculate the gradient with respect to an individual tap weight $\omega[i]$ Applying the chain rule, we get:
 
 $$
-\frac{\partial J}{\partial e[n]} = 2e[n]
+\frac{\partial J_{n}}{\partial \omega[i]} = \frac{\partial J_{n}}{\partial e[n]}\frac{\partial e[n]}{\partial \omega[i]}
+$$
+
+To simplify the calculation, we first calculate the derivative of $J_{n}$ with respect to the error $e[n]$, then calculate the derivative of $e[n]$ with respect to an individual weight $\omega[i]$. The first calculation is simple:
+
+$$
+\frac{\partial J_{n}}{\partial e[n]} = 2e[n]
 $$
 
 For the second calculation, we first expand e[n]:
 
 $$
-e[n] = x[n] \ast w[n] - y[n] = \sum_{k} (x[n - k]\omega[k]) - y[n]
+e[n] = (x \ast \omega)[n] - y[n] = \sum_{k} (x[n - k]\omega[k]) - y[n]
 $$
 
-We see that differentiating with respect to a particular weight $w[i]$ ignores all terms in the sum except when $k = i$, meaning that $\frac{\partial e[n]}{\partial \omega[i]} = x[n - i]$. Therefore, the terms of the gradient are given by 
+We see that differentiating with respect to a particular weight $\omega[i]$ ignores all terms in the sum except when $k = i$, meaning that $\frac{\partial e[n]}{\partial \omega[i]} = x[n - i]$. Therefore, the terms of the gradient $\nabla_{\omega} J_{n}$ are given by 
 
 $$
-\frac{\partial J}{\partial \omega[i]} = 2\sum_{n} e[n]x[n - i]
+\frac{\partial J_{n}}{\partial \omega[i]} = 2e[n]x[n - i]
 $$
+
+And with a step size $2\mu$ the update at iteration i is given by
+
+$$
+\omega_{i+1} = \omega_{i} - 2\mu\nabla_{\omega} J_{n}
+$$
+
+While the amount of iterations in my implementation are technically chosen by the user, in order to account for all of the information (all of the input terms), there needs to be at least $max(M,L)$ iterations of this process, each iteration doing $L$ computations to calculate the gradient. Because my models generally have input signals much longer than the multipath channel impulse response, $max(M,L) = M$, and thus this process has $O(ML)$ time complexity. If this process was instead used to find $x$, this process would instead have $O(M^{2})$ time complexity, which is very slow for some of the signals I am trying to test. Batch gradient descent is a potential solution to this, as I will explain shortly.
+
+For BGD, we start with the same error function:
+
+$$
+J(\omega) = \sum_{n} e[n]^{2} = \sum_{n} (y^{\ast}[n] - y[n])^{2} = \sum_{n} (x[n] \ast h[n] - y[n])^{2}
+$$
+
+We now replace $x$ with $\omega$. Contrary to SGD's term by term updates, BGD updates the signal by processing the whole error function $J$ at once. Because of this, applying the chain rule to an individual derivative $\frac{\partial J}{\partial \omega[i]}$ gives
+
+$$
+\frac{\partial J}{\partial \omega[i]} = \sum_{n} \frac{\partial J}{\partial e[n]}\frac{\partial e[n]}{\partial \omega[i]}
+$$
+
+Aside from the sum, the derivation is almost identical. Calculating each partial derivative individually, we get
+
+$$
+\frac{\partial J}{\partial e[n]} = 2e[n]
+$$
+
+And
+
+$$
+\frac{\partial e[n]}{\partial \omega[i]} = h[n - i]
+$$
+
+And thus the terms of the gradient are given by
+
+$$
+\frac{\partial J}{\partial \omega[i]} = \sum_{n} 2e[n]h[n - i]
+$$
+
+One way to interpret this sum is a convolution between the error $e$ and the reversed impulse response $h_{rev}$. In other words, $\nabla_{\omega} J = 2(e \ast h_{rev})$, and computing a single convolution gives the entire gradient. Note that there are only $M$ $\omega[i]$s to take a partial derivative with respect to while there are $M + 2L - 2$ terms in the convolution. To decide which terms in this convolution to pick, consider that a chosen $\omega[i]$ could only affect terms from $y^{\ast}[i]$ up to $y^{\ast}[i + L - 1]$ after being convolved with $h$. Consider the extreme cases $i = 0$ and $i = M - 1$; Terms in the convolution $(e \ast h_{rev})$ with indices greater than $M + L - 2$ would only exist with an $i > M - 1$, and terms with indices less than $L - 1$ would only exist with an $i < 0$. Therefore, the terms that correspond to real partial derivatives are the ones from $L - 1$ to $M + L - 2$, and these terms are precisely the terms of the convolution where $e$ and $h$ fully overlap. This is why "mode=valid" is used in the implementation.
+
+Additionally, because the entire error function is processed at once, there is no minimum number of iterations required to process all the available information, and thus the user has more freedom to choose or test specific amounts of iterations. Putting this together, this process has time complexity $O(I(M+L)log(M+L))$ where $I$ is the number of iterations. Assuming that $M >> L$ (which is true for my simulations), this simplifies to $O(IMlog(M))$, potentially substantially better than the $O(M^{2})$ complexity from SGD.
+
+Because I can now actively control the amount of iterations that this algorithm uses, I also decided to calculate the locally optimal step size $\mu$.
 

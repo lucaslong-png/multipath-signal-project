@@ -22,8 +22,8 @@ def stochastic_gradient_descent(input, target, estimate_length, step_size = None
         for j in range(len(xwindow) - 1, 0, -1):
             xwindow[j] = xwindow[j - 1]
         xwindow[0] = input[current_index]
-        error = target[current_index] - xwindow @ weights 
-        weights = weights + step_size * error * xwindow
+        error = xwindow @ weights - target[current_index]
+        weights = weights - step_size * error * xwindow
         current_index += 1
     return weights
 
