@@ -31,3 +31,10 @@ def display2(x1, x2, x1label1="x1 input", x1label2="x1 output", x2label1="x2 inp
     ax2.set_ylabel(x2label2)
     ax2.set_xticks(x2[0])
     plt.show()
+
+def display_lines(x, xlabel="time(n)", ylabel="sample value"):
+    plt.xlabel(xlabel)
+    plt.ylabel(ylabel)
+    plt.plot(x[0], x[1], marker = "none", linestyle = "-")
+    plt.xticks(x[0])
+    plt.show()

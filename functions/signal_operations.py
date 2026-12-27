@@ -3,6 +3,13 @@ import scipy.signal as signal
 #x = [time array, value array]
 
 #tested
+
+def zero_signal(length, start):
+    x = np.array([np.zeros(length), np.zeros(length)])
+    for i in range(length):
+        x[0][i] = i + start
+    return x
+
 def periodic_extension(x, periods):
     N = len(x[0])
     newx = x[0].tolist()
@@ -188,4 +195,23 @@ def truncate(x, length):
     if len(x[0]) == length:
         return x
     return x.T[:length].T
-    
+
+#testing DT cosine modulation
+def direct_modulation(x, freq):
+    wave_domain = x[0]
+    wave_values = np.cos(freq * x[0])
+    wave = np.array([wave_domain, wave_values])
+    newx = multiply(x, wave)
+    return newx
+
+def FT_modulation(x, freq):
+    init = [0, x[0][0]]
+    xhat = dft(x)
+    shift_value = freq // (xhat[0][1] - xhat[0][0]).real
+    left = np.roll(xhat[1], shift=-shift_value) / 2
+    right = np.roll(xhat[1], shift=shift_value) / 2
+    newx_values = left + right
+    return ift(np.array([xhat[0], newx_values]), init)
+
+
+
