@@ -32,6 +32,12 @@ def display2(x1, x2, x1label1="x1 input", x1label2="x1 output", x2label1="x2 inp
     ax2.set_xticks(x2[0])
     plt.show()
 
+def display_fourier(x):
+    xfft = dft(x)
+    x1 = np.array([xfft[0], np.abs(xfft[1])])
+    x2 = np.array([xfft[0], np.angle(xfft[1])])
+    display2(x1, x2, "freq", "mag", "freq", "angle")
+
 def display_lines(x, xlabel="time(n)", ylabel="sample value"):
     plt.xlabel(xlabel)
     plt.ylabel(ylabel)

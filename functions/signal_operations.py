@@ -204,14 +204,14 @@ def direct_modulation(x, freq):
     newx = multiply(x, wave)
     return newx
 
-def FT_modulation(x, freq):
-    init = [0, x[0][0]]
-    xhat = dft(x)
-    shift_value = freq // (xhat[0][1] - xhat[0][0]).real
-    left = np.roll(xhat[1], shift=-shift_value) / 2
-    right = np.roll(xhat[1], shift=shift_value) / 2
-    newx_values = left + right
-    return ift(np.array([xhat[0], newx_values]), init)
+# def FT_modulation(x, freq):
+#     init = [0, x[0][0]]
+#     xhat = dft(x)
+#     shift_value = freq // (xhat[0][1] - xhat[0][0]).real
+#     left = np.roll(xhat[1], shift=-shift_value) / 2
+#     right = np.roll(xhat[1], shift=shift_value) / 2
+#     newx_values = left + right
+#     return ift(np.array([xhat[0], newx_values]), init)
 
 
 
